@@ -12,11 +12,21 @@ export class Item {
   }
 }
 
+function describeType(value: unknown): string {
+  return value === null ? 'null' : typeof value;
+}
+
 export class GildedRose {
   items: Array<Item>;
   private readonly updaterFactory: ItemUpdaterFactory;
 
   constructor(items = [] as Array<Item>, updaterFactory = new ItemUpdaterFactory()) {
+    items.forEach((item, position) => {
+      if (!(item instanceof Item)) {
+        throw new TypeError(`Item expected at position ${position}, ${describeType(item)} given.`);
+      }
+    });
+
     this.items = items;
     this.updaterFactory = updaterFactory;
   }
