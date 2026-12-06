@@ -1,7 +1,7 @@
 import type { Item } from './gilded-rose';
 import type { ItemUpdater } from './item-updater';
 
-const MIN_QUALITY = 0;
+export const MIN_QUALITY = 0;
 const MAX_QUALITY = 50;
 
 export abstract class BaseItemUpdater implements ItemUpdater {

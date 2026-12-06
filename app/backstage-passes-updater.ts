@@ -1,7 +1,6 @@
 import type { Item } from './gilded-rose';
-import { BaseItemUpdater } from './base-item-updater';
+import { BaseItemUpdater, MIN_QUALITY } from './base-item-updater';
 
-const MIN_QUALITY = 0;
 const DOUBLE_INCREASE_THRESHOLD = 11;
 const TRIPLE_INCREASE_THRESHOLD = 6;
 
