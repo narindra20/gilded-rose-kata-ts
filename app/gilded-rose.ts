@@ -1,6 +1,7 @@
 import type { ItemUpdater } from './item-updater';
 import { SulfurasUpdater } from './sulfuras-updater';
 import { AgedBrieUpdater } from './aged-brie-updater';
+import { BackstagePassesUpdater } from './backstage-passes-updater';
 
 export class Item {
   name: string;
@@ -20,8 +21,6 @@ const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
 
 const MIN_QUALITY = 0;
 const MAX_QUALITY = 50;
-const BACKSTAGE_DOUBLE_INCREASE_THRESHOLD = 11;
-const BACKSTAGE_TRIPLE_INCREASE_THRESHOLD = 6;
 
 export class GildedRose {
   items: Array<Item>;
@@ -61,32 +60,15 @@ export class GildedRose {
       return new AgedBrieUpdater();
     }
 
+    if (item.name === BACKSTAGE_PASSES) {
+      return new BackstagePassesUpdater();
+    }
+
     return null;
   }
 
   private updateQualityForTheDay(item: Item): void {
-    if (item.name === AGED_BRIE) {
-      this.increaseQuality(item);
-      return;
-    }
-
-    if (item.name === BACKSTAGE_PASSES) {
-      this.updateBackstagePassesQuality(item);
-      return;
-    }
-
     this.decreaseQuality(item);
-  }
-
-  private updateBackstagePassesQuality(item: Item): void {
-    this.increaseQuality(item);
-
-    if (item.sellIn < BACKSTAGE_DOUBLE_INCREASE_THRESHOLD) {
-      this.increaseQuality(item);
-    }
-    if (item.sellIn < BACKSTAGE_TRIPLE_INCREASE_THRESHOLD) {
-      this.increaseQuality(item);
-    }
   }
 
   private decreaseSellIn(item: Item): void {
@@ -94,23 +76,7 @@ export class GildedRose {
   }
 
   private updateQualityOnceExpired(item: Item): void {
-    if (item.name === AGED_BRIE) {
-      this.increaseQuality(item);
-      return;
-    }
-
-    if (item.name === BACKSTAGE_PASSES) {
-      item.quality = MIN_QUALITY;
-      return;
-    }
-
     this.decreaseQuality(item);
-  }
-
-  private increaseQuality(item: Item): void {
-    if (item.quality < MAX_QUALITY) {
-      item.quality = item.quality + 1;
-    }
   }
 
   private decreaseQuality(item: Item): void {
