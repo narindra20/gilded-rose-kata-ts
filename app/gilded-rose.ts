@@ -25,6 +25,10 @@ export class GildedRose {
       if (!(item instanceof Item)) {
         throw new TypeError(`Item expected at position ${position}, ${describeType(item)} given.`);
       }
+
+      if (!item.name) {
+        throw new Error(`Item at position ${position} must have a name.`);
+      }
     });
 
     this.items = items;

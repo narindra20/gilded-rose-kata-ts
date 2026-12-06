@@ -16,4 +16,9 @@ describe('Gilded Rose validation', () => {
   it('accepts an empty list', () => {
     expect(new GildedRose([]).updateQuality()).toEqual([]);
   });
+
+  it('rejects an item without a name', () => {
+    expect(() => new GildedRose([new Item('', 1, 1)])).toThrow('Item at position 0 must have a name.');
+    expect(() => new GildedRose([new Item(undefined, 1, 1)])).toThrow('Item at position 0 must have a name.');
+  });
 });
