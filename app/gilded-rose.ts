@@ -28,26 +28,8 @@ export class GildedRose {
 
   updateQuality() {
     for (const item of this.items) {
-      if (item.name != AGED_BRIE && item.name != BACKSTAGE_PASSES) {
-        if (item.name != SULFURAS) {
-          this.decreaseQuality(item);
-        }
-      } else {
-        if (item.quality < MAX_QUALITY) {
-          item.quality = item.quality + 1;
-          if (item.name == BACKSTAGE_PASSES) {
-            if (item.sellIn < BACKSTAGE_DOUBLE_INCREASE_THRESHOLD) {
-              this.increaseQuality(item);
-            }
-            if (item.sellIn < BACKSTAGE_TRIPLE_INCREASE_THRESHOLD) {
-              this.increaseQuality(item);
-            }
-          }
-        }
-      }
-      if (item.name != SULFURAS) {
-        item.sellIn = item.sellIn - 1;
-      }
+      this.updateQualityForTheDay(item);
+      this.decreaseSellIn(item);
       if (this.isExpired(item)) {
         if (item.name != AGED_BRIE) {
           if (item.name != BACKSTAGE_PASSES) {
@@ -64,6 +46,32 @@ export class GildedRose {
     }
 
     return this.items;
+  }
+
+  private updateQualityForTheDay(item: Item): void {
+    if (item.name != AGED_BRIE && item.name != BACKSTAGE_PASSES) {
+      if (item.name != SULFURAS) {
+        this.decreaseQuality(item);
+      }
+    } else {
+      if (item.quality < MAX_QUALITY) {
+        item.quality = item.quality + 1;
+        if (item.name == BACKSTAGE_PASSES) {
+          if (item.sellIn < BACKSTAGE_DOUBLE_INCREASE_THRESHOLD) {
+            this.increaseQuality(item);
+          }
+          if (item.sellIn < BACKSTAGE_TRIPLE_INCREASE_THRESHOLD) {
+            this.increaseQuality(item);
+          }
+        }
+      }
+    }
+  }
+
+  private decreaseSellIn(item: Item): void {
+    if (item.name != SULFURAS) {
+      item.sellIn = item.sellIn - 1;
+    }
   }
 
   private increaseQuality(item: Item): void {
