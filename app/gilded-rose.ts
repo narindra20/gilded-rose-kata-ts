@@ -1,3 +1,6 @@
+import type { ItemUpdater } from './item-updater';
+import { SulfurasUpdater } from './sulfuras-updater';
+
 export class Item {
   name: string;
   sellIn: number;
@@ -35,7 +38,9 @@ export class GildedRose {
   }
 
   private updateItem(item: Item): void {
-    if (item.name === SULFURAS) {
+    const updater = this.updaterFor(item);
+    if (updater) {
+      updater.update(item);
       return;
     }
 
@@ -44,6 +49,14 @@ export class GildedRose {
     if (this.isExpired(item)) {
       this.updateQualityOnceExpired(item);
     }
+  }
+
+  private updaterFor(item: Item): ItemUpdater | null {
+    if (item.name === SULFURAS) {
+      return new SulfurasUpdater();
+    }
+
+    return null;
   }
 
   private updateQualityForTheDay(item: Item): void {
