@@ -1,7 +1,11 @@
 import type { Item } from './gilded-rose';
 import { BaseItemUpdater } from './base-item-updater';
 
-export class ConjuredItemUpdater extends BaseItemUpdater {
+export class DegradingItemUpdater extends BaseItemUpdater {
+  constructor(private readonly rate: number) {
+    super();
+  }
+
   protected updateQualityForTheDay(item: Item): void {
     this.degrade(item);
   }
@@ -11,7 +15,8 @@ export class ConjuredItemUpdater extends BaseItemUpdater {
   }
 
   private degrade(item: Item): void {
-    this.decreaseQuality(item);
-    this.decreaseQuality(item);
+    for (let step = 0; step < this.rate; step++) {
+      this.decreaseQuality(item);
+    }
   }
 }
