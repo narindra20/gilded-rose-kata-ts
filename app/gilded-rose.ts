@@ -1,5 +1,6 @@
 import type { ItemUpdater } from './item-updater';
 import { SulfurasUpdater } from './sulfuras-updater';
+import { AgedBrieUpdater } from './aged-brie-updater';
 
 export class Item {
   name: string;
@@ -54,6 +55,10 @@ export class GildedRose {
   private updaterFor(item: Item): ItemUpdater | null {
     if (item.name === SULFURAS) {
       return new SulfurasUpdater();
+    }
+
+    if (item.name === AGED_BRIE) {
+      return new AgedBrieUpdater();
     }
 
     return null;
