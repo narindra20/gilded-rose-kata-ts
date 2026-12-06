@@ -1,57 +1,51 @@
-# Gilded Rose
+# Gilded Rose Kata (TypeScript)
 
-This is the Gilded Rose kata in TypeScript.
+Refactoring of the Gilded Rose kata: we change the shape of the code without changing what it does.
+`Item` is left untouched, as the kata requires.
 
-## Getting started
+## Run the tests
 
-Install dependencies
+    npm install
+    npx jest
 
-```sh
-npm install
-```
+## Approach
 
-## Run the unit tests from the Command-Line
+| Step | Goal | Result |
+|---|---|---|
+| 1. Safety net | Freeze the existing behaviour | Characterization tests and a 30-day golden master (Jest snapshot) |
+| 2. Mechanical cleanup | Constants and helpers | Named values and quality bounds |
+| 3. Decomposition | Short methods, guard clauses | One function, one level |
+| 4. Polymorphism | One class per item type | `ItemUpdater` and its implementations |
+| 5. Conjured | New rule, tests first | Failing tests, then implementation |
+| 6. Finishing touches | Duplication, errors, documentation | `BaseItemUpdater`, `DegradingItemUpdater`, `ItemUpdaterFactory`, validation |
 
-There are two unit test frameworks to choose from, Jest and Mocha.
+Tests pass before and after every step.
 
-```sh
-npm run test:jest
-```
+## Structure
 
-To run all tests in watch mode
+- `GildedRose`: validates the items, loops over them and delegates.
+- `ItemUpdaterFactory`: picks the updater from the item name.
+- `BaseItemUpdater`: daily template (quality, sellIn, expiry), quality bounds (0 to 50) and shared helpers.
+- `DegradingItemUpdater`: items that lose quality (rate 1, or 2 for Conjured).
+- `AgedBrieUpdater`, `BackstagePassesUpdater`, `SulfurasUpdater`: rules specific to each type.
 
-```sh
-npm run test:jest:watch
-```
+Adding an item type: one class and one line in the factory.
 
-Mocha
+## The six principles
 
-```sh
-npm run test:mocha
-```
+1. **Naming**: `MIN_QUALITY`, `MAX_QUALITY`, Backstage thresholds and item names are constants.
+2. **Split into functions**: each method does one thing.
+3. **Control side effects**: partial, `Item` is mutable because the kata requires it.
+4. **Prefer immutability**: partial, same reason; updaters and the factory hold no changing state.
+5. **Handle errors**: an element that is not an `Item`, or an item without a name, is rejected at construction.
+6. **Avoid duplication**: bounds and helpers live in `BaseItemUpdater`; Normal and Conjured are merged.
 
+## Regenerate the golden master
 
-## Run the TextTest fixture from the Command-Line
+After an intended behaviour change: run `npx jest -u`, then check with `git diff` that only
+the expected lines of `test/jest/__snapshots__/approvals.spec.ts.snap` changed.
+Never use `-u` to make a failing test pass without reading the diff.
 
-_You may need to install `ts-node`_
+## Notes
 
-```sh
-npx ts-node test/golden-master-text-test.ts
-```
-
-Or with number of days as args:
-```sh
-npx ts-node test/golden-master-text-test.ts 10
-```
-
-You should make sure the command shown above works when you execute it in a terminal before trying to use TextTest (see below).
-
-
-## Run the TextTest approval test that comes with this project
-
-There are instructions in the [TextTest Readme](../texttests/README.md) for setting up TextTest. You will need to specify the Python executable and interpreter in [config.gr](../texttests/config.gr). Uncomment these lines:
-
-    executable:${TEXTTEST_HOME}/python/texttest_fixture.py
-    interpreter:python
-
-
+Conjured items are recognised by name prefix: any name starting with "Conjured" loses quality twice as fast.
