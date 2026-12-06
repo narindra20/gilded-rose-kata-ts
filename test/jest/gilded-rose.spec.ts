@@ -84,9 +84,25 @@ describe('Gilded Rose characterization', () => {
   });
 
   describe('Conjured items', () => {
-    it('currently behave like normal items', () => {
-      expect(updateOnce(CONJURED, 10, 20).quality).toBe(19);
-      expect(updateOnce(CONJURED, 0, 20).quality).toBe(18);
+    it('loses 2 quality per day', () => {
+      const item = updateOnce(CONJURED, 3, 6);
+      expect(item.sellIn).toBe(2);
+      expect(item.quality).toBe(4);
+    });
+
+    it('loses 4 quality once expired', () => {
+      const item = updateOnce(CONJURED, 0, 10);
+      expect(item.sellIn).toBe(-1);
+      expect(item.quality).toBe(6);
+    });
+
+    it('never has a negative quality', () => {
+      expect(updateOnce(CONJURED, 3, 1).quality).toBe(0);
+      expect(updateOnce(CONJURED, 0, 3).quality).toBe(0);
+    });
+
+    it('applies to any item whose name starts with Conjured', () => {
+      expect(updateOnce('Conjured Healing Potion', 5, 10).quality).toBe(8);
     });
   });
 });
