@@ -28,21 +28,27 @@ export class GildedRose {
 
   updateQuality() {
     for (const item of this.items) {
-      this.updateQualityForTheDay(item);
-      this.decreaseSellIn(item);
-      if (this.isExpired(item)) {
-        this.updateQualityOnceExpired(item);
-      }
+      this.updateItem(item);
     }
 
     return this.items;
   }
 
+  private updateItem(item: Item): void {
+    if (item.name === SULFURAS) {
+      return;
+    }
+
+    this.updateQualityForTheDay(item);
+    this.decreaseSellIn(item);
+    if (this.isExpired(item)) {
+      this.updateQualityOnceExpired(item);
+    }
+  }
+
   private updateQualityForTheDay(item: Item): void {
     if (item.name != AGED_BRIE && item.name != BACKSTAGE_PASSES) {
-      if (item.name != SULFURAS) {
-        this.decreaseQuality(item);
-      }
+      this.decreaseQuality(item);
     } else {
       if (item.quality < MAX_QUALITY) {
         item.quality = item.quality + 1;
@@ -59,17 +65,13 @@ export class GildedRose {
   }
 
   private decreaseSellIn(item: Item): void {
-    if (item.name != SULFURAS) {
-      item.sellIn = item.sellIn - 1;
-    }
+    item.sellIn = item.sellIn - 1;
   }
 
   private updateQualityOnceExpired(item: Item): void {
     if (item.name != AGED_BRIE) {
       if (item.name != BACKSTAGE_PASSES) {
-        if (item.name != SULFURAS) {
-          this.decreaseQuality(item);
-        }
+        this.decreaseQuality(item);
       } else {
         item.quality = MIN_QUALITY;
       }
