@@ -2,6 +2,7 @@ import type { ItemUpdater } from './item-updater';
 import { SulfurasUpdater } from './sulfuras-updater';
 import { AgedBrieUpdater } from './aged-brie-updater';
 import { BackstagePassesUpdater } from './backstage-passes-updater';
+import { NormalItemUpdater } from './normal-item-updater';
 
 export class Item {
   name: string;
@@ -19,9 +20,6 @@ const AGED_BRIE = 'Aged Brie';
 const SULFURAS = 'Sulfuras, Hand of Ragnaros';
 const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
 
-const MIN_QUALITY = 0;
-const MAX_QUALITY = 50;
-
 export class GildedRose {
   items: Array<Item>;
 
@@ -31,27 +29,13 @@ export class GildedRose {
 
   updateQuality() {
     for (const item of this.items) {
-      this.updateItem(item);
+      this.updaterFor(item).update(item);
     }
 
     return this.items;
   }
 
-  private updateItem(item: Item): void {
-    const updater = this.updaterFor(item);
-    if (updater) {
-      updater.update(item);
-      return;
-    }
-
-    this.updateQualityForTheDay(item);
-    this.decreaseSellIn(item);
-    if (this.isExpired(item)) {
-      this.updateQualityOnceExpired(item);
-    }
-  }
-
-  private updaterFor(item: Item): ItemUpdater | null {
+  private updaterFor(item: Item): ItemUpdater {
     if (item.name === SULFURAS) {
       return new SulfurasUpdater();
     }
@@ -64,28 +48,6 @@ export class GildedRose {
       return new BackstagePassesUpdater();
     }
 
-    return null;
-  }
-
-  private updateQualityForTheDay(item: Item): void {
-    this.decreaseQuality(item);
-  }
-
-  private decreaseSellIn(item: Item): void {
-    item.sellIn = item.sellIn - 1;
-  }
-
-  private updateQualityOnceExpired(item: Item): void {
-    this.decreaseQuality(item);
-  }
-
-  private decreaseQuality(item: Item): void {
-    if (item.quality > MIN_QUALITY) {
-      item.quality = item.quality - 1;
-    }
-  }
-
-  private isExpired(item: Item): boolean {
-    return item.sellIn < 0;
+    return new NormalItemUpdater();
   }
 }
